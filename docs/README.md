@@ -74,6 +74,8 @@ Then continue with [01-quickstart.md](./01-quickstart.md) for the full command t
 
 ## Runtime & Operations
 
+- [14-licensing-and-third-party-notices.md](./14-licensing-and-third-party-notices.md)
+- [15-swiss-ephemeris-upstream-notice.md](./15-swiss-ephemeris-upstream-notice.md)
 - [07-operations-and-env.md](./07-operations-and-env.md)
 - [09-troubleshooting.md](./09-troubleshooting.md)
 - [13-docker-deployment.md](./13-docker-deployment.md)

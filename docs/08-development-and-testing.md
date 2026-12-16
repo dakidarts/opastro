@@ -128,11 +128,12 @@ The CI workflow (`.github/workflows/ci.yml`) runs on every push/PR to `main`:
 ## Release CI
 
 GitHub release automation runs on tag pushes matching `v*`:
-- validates tag version against `setup.cfg`
+- validates tag version against `pyproject.toml`
 - runs full tests
 - builds wheel + sdist
 - runs `twine check`
 - verifies bundled Swiss Ephemeris files and imports the installed wheel
+- verifies AGPL and third-party license notices are included in built artifacts
 - uploads built artifacts to workflow and GitHub release
 
 ## Contribution Guardrails

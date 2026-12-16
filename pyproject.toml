@@ -1,3 +1,60 @@
+[project]
+name = "opastro"
+version = "0.1.10"
+description = "Open-source astrology engine for developers: CLI, API, Swiss Ephemeris, and explainable horoscope generation."
+readme = { file = "README.md", content-type = "text/markdown" }
+requires-python = ">=3.11"
+license = "AGPL-3.0-only"
+license-files = [
+    "LICENSE",
+    "docs/14-licensing-and-third-party-notices.md",
+    "docs/15-swiss-ephemeris-upstream-notice.md",
+]
+authors = [{ name = "Dakidarts®" }]
+keywords = ["astrology", "horoscope", "numerologyapi", "cli", "fastapi", "ephemeris"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Intended Audience :: Developers",
+    "Intended Audience :: Information Technology",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Topic :: Software Development :: Libraries :: Python Modules",
+    "Topic :: Scientific/Engineering :: Information Analysis",
+]
+dependencies = [
+    "cairosvg>=2.7.1",
+    "fastapi>=0.104.0",
+    "httpx>=0.25.0",
+    "pydantic>=2.4.0",
+    "pyswisseph>=2.10.3",
+    "python-multipart>=0.0.6",
+    "redis>=5.0.0",
+    "reportlab>=4.1.0",
+    "tqdm>=4.66.0",
+    "uvicorn[standard]>=0.24.0",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0.0",
+    "ruff>=0.6.0",
+    "build>=1.2.0",
+    "twine>=5.0.0",
+    "pip-audit>=2.10.1",
+]
+
+[project.scripts]
+opastro = "horoscope_engine.cli:main"
+
+[project.urls]
+Homepage = "https://dakidarts.com"
+Source = "https://github.com/dakidarts/opastro"
+Documentation = "https://github.com/dakidarts/opastro/tree/main/docs"
+"Premium API" = "https://numerologyapi.com"
+
 [build-system]
 requires = ["setuptools>=83.0.0", "wheel"]
 build-backend = "setuptools.build_meta"

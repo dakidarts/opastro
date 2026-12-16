@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Release tag to validate and publish, for example v0.1.9"
+        description: "Release tag to validate and publish, for example v0.1.10"
         required: true
         type: string
 
@@ -36,9 +36,9 @@ jobs:
       - name: Validate Tag Matches Package Version
         run: |
           python - <<'PY'
-          import configparser
           import os
           import re
+          import tomllib
 
           release_tag = os.getenv("RELEASE_TAG", "")
           match = re.fullmatch(r"v(.+)", release_tag)
@@ -46,14 +46,14 @@ jobs:
               raise SystemExit(f"Expected a v-prefixed release tag, got: {release_tag}")
           tag_version = match.group(1)
 
-          cfg = configparser.ConfigParser()
-          cfg.read("setup.cfg", encoding="utf-8")
-          package_version = cfg.get("metadata", "version", fallback="").strip()
+          with open("pyproject.toml", "rb") as project_file:
+              package_version = tomllib.load(project_file).get("project", {}).get("version", "")
+          package_version = str(package_version).strip()
           if not package_version:
-              raise SystemExit("Could not read metadata.version from setup.cfg")
+              raise SystemExit("Could not read project.version from pyproject.toml")
           if tag_version != package_version:
               raise SystemExit(
-                  f"Tag version mismatch: tag=v{tag_version}, setup.cfg={package_version}"
+                  f"Tag version mismatch: tag=v{tag_version}, pyproject.toml={package_version}"
               )
           print(f"Tag/version validated: v{tag_version}")
           PY
@@ -87,18 +87,39 @@ jobs:
           if len(wheel) != 1 or len(source) != 1:
               raise SystemExit("Expected exactly one wheel and one sdist")
           required = {"seas_18.se1", "s136199s.se1"}
-          with zipfile.ZipFile(wheel[0]) as archive:
-              names = set(archive.namelist())
-          with tarfile.open(source[0], "r:gz") as archive:
-              names.update(member.name for member in archive.getmembers())
-          missing = {
-              filename
-              for filename in required
-              if not any(name.endswith(filename) for name in names)
+          required_licenses = {
+              "LICENSE",
+              "14-licensing-and-third-party-notices.md",
+              "15-swiss-ephemeris-upstream-notice.md",
           }
-          if missing:
-              raise SystemExit(f"Missing packaged ephemeris files: {sorted(missing)}")
-          print("Packaged ephemeris files verified")
+          with zipfile.ZipFile(wheel[0]) as archive:
+              wheel_names = set(archive.namelist())
+          with tarfile.open(source[0], "r:gz") as archive:
+              source_names = {member.name for member in archive.getmembers()}
+
+          for artifact, names in (("wheel", wheel_names), ("sdist", source_names)):
+              missing_ephemeris = {
+                  filename
+                  for filename in required
+                  if not any(name.endswith(filename) for name in names)
+              }
+              if missing_ephemeris:
+                  raise SystemExit(
+                      f"{artifact} is missing ephemeris files: "
+                      f"{sorted(missing_ephemeris)}"
+                  )
+
+              missing_licenses = {
+                  filename
+                  for filename in required_licenses
+                  if not any(name.endswith(filename) for name in names)
+              }
+              if missing_licenses:
+                  raise SystemExit(
+                      f"{artifact} is missing license notices: "
+                      f"{sorted(missing_licenses)}"
+                  )
+              print(f"{artifact}: ephemeris and license files verified")
           PY
 
       - name: Installed Wheel Smoke Test
